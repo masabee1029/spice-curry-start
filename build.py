@@ -66,6 +66,34 @@ def shop_box(q, label):
 # ---------- 参考商品（Amazon・楽天の売れ筋から。site.json の refs、2026-10-20 追加） ----------
 REFS = SITECFG.get("refs", {})
 
+# ---------- 楽天の商品画像（2026-12-04 本人指示「画像で商品がわかりやすく」。楽天アフィリエイトの商品リンク作成と同じ形のコード） ----------
+# site.json の rk_items {参考商品の名前: {"url": 商品ページ, "img": 画像URL, "me": ショップID, "item": 商品ID}}。画像は保存せず、楽天の配信 URL をそのまま使う
+RK_ITEMS = SITECFG.get("rk_items", {})
+RK_AFF = SITECFG.get("rk_item_aff", "")
+RK_UT = "eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjEyOHgxMjgiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MSwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9"
+
+def rk_imgs(items):
+    """参考商品のうち、楽天で同じ商品が見つかったものの画像を最大 3 枚。押すと楽天の商品ページへ。"""
+    if not (RK_ITEMS and RK_AFF):
+        return ""
+    e = html.escape
+    rid = CFG.get("rakuten_affiliate_id") or ""
+    mid = ("/" + rid.split("/", 1)[1]) if "/" in rid else "/"
+    out = []
+    for it in items:
+        r = RK_ITEMS.get(it["name"])
+        if not r or len(out) >= 3:
+            continue
+        href = ("https://hb.afl.rakuten.co.jp/ichiba/" + RK_AFF + mid + "?pc=" + urllib.parse.quote(r["url"], safe="")
+                + "&link_type=pict&ut=" + RK_UT)
+        src = ("https://hbb.afl.rakuten.co.jp/hgb/" + RK_AFF + "/?me_id=" + str(r["me"]) + "&item_id=" + str(r["item"])
+               + "&pc=" + urllib.parse.quote(r["img"] + "?_ex=128x128", safe="") + "&s=128x128&t=pict")
+        out.append('<a href="%s" target="_blank" rel="nofollow sponsored noopener"><img loading="lazy" src="%s" width="128" height="128" border="0" alt="%s" title="%s"></a>'
+                   % (e(href), e(src), e(it["name"]), e(it["name"])))
+    if not out:
+        return ""
+    return '<span class="rkimgs">%s<small>画像を押すと楽天市場の商品ページが開きます</small></span>' % "".join(out)
+
 def refs_html(q):
     """ボタンの前に出す「参考：人気の商品名」。Amazon で選んだものは Amazon 検索へ、楽天で選んだもの（src: 楽天）は楽天検索へつなぐ。"""
     items = REFS.get(q) or []
@@ -78,7 +106,7 @@ def refs_html(q):
         if its:
             groups.append('%s：%s' % (src, "・".join('<a rel="nofollow sponsored noopener" target="_blank" href="%s">%s</a>'
                           % (e(fn(it.get("q") or it["name"])), e(it["name"])) for it in its)))
-    return '<span class="ref">参考（%s）：%s</span>' % (e(REFS.get("_label", "人気")), "　／　".join(groups))
+    return '<span class="ref">参考（%s）：%s</span>' % (e(REFS.get("_label", "人気")), "　／　".join(groups)) + rk_imgs(items)
 
 # ---------- カテゴリ別のおすすめ（全ページに出すアフィリエイト誘導） ----------
 IMAGES = bool(SITECFG.get("images")) and os.path.exists(os.path.join(ROOT, "make_images.py"))
@@ -372,7 +400,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 .picks-h{font-weight:800;margin-bottom:6px}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .pick div{flex:1 1 200px}.pick .adimg{flex:1 1 100%;text-align:center;margin:2px 0 6px;line-height:0}.adimg img{max-width:100%;height:auto;border-radius:8px}.adimg img[width="1"]{display:none}.pick span{display:block;font-size:13px;color:var(--muted)}
-.pick .ref,.shop .ref{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:400}.ref a{color:var(--accent)}
+.rkimgs{display:flex!important;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}.rkimgs img{width:104px;height:104px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid rgba(127,127,127,.3);display:block}.rkimgs small{flex:1 1 100%;font-size:11.5px;color:var(--muted);font-weight:400}.pick .ref,.shop .ref{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:400}.ref a{color:var(--accent)}
 .share{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 8px}.share a{flex:1 1 90px;text-align:center;padding:8px;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
 .sx{background:#111}.sl{background:#06c755}.sh{background:#00a4de}
 .author{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:24px 0;font-size:14px}
