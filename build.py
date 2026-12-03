@@ -127,11 +127,15 @@ def vc_box(cat):
     ads = [a for a in VC_ADS if a.get("url") and (not a.get("cats") or cat in a["cats"])][:4]  # 2026-10-27: 3→4 件
     if not ads:
         return ""
+    # バナー画像は 1 つの枠に 1 枚まで（並べすぎると記事が読みにくくなるため。画像つきの最初の広告だけ）
+    first_b = next((x for x in ads if x.get("banner_html")), None)
     items = "".join(
         '<div class="pick"><div><strong>%s</strong><span>%s</span></div>'
-        '<a class="btn vc" rel="nofollow sponsored noopener" target="_blank" href="%s">%s</a>%s</div>'
+        '<a class="btn vc" rel="nofollow sponsored noopener" target="_blank" href="%s">%s</a>%s%s</div>'
         % (e(a["name"]), e(a.get("note", "")), e(a["url"]), e(a.get("btn", "公式サイトを見る")),
-           '<img src="%s" height="1" width="1" alt="" style="border:0">' % e(a["beacon"]) if a.get("beacon") else "")
+           '<img src="%s" height="1" width="1" alt="" style="border:0">' % e(a["beacon"]) if a.get("beacon") else "",
+           # 2026-12-04 本人指示: 広告主の正規バナー画像（ASP の管理画面のコードそのまま）を枠の下に出す
+           '<div class="adimg">%s</div>' % a["banner_html"] if a is first_b else "")
         for a in ads)
     return '<div class="picks"><div class="picks-h">%s</div>%s</div>' % (e(SITECFG.get("vc_title", "あわせて使えるサービス")), items)
 
@@ -367,7 +371,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 .picks{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:14px 16px;margin:24px 0}
 .picks-h{font-weight:800;margin-bottom:6px}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-.pick div{flex:1 1 200px}.pick span{display:block;font-size:13px;color:var(--muted)}
+.pick div{flex:1 1 200px}.pick .adimg{flex:1 1 100%;text-align:center;margin:2px 0 6px;line-height:0}.adimg img{max-width:100%;height:auto;border-radius:8px}.adimg img[width="1"]{display:none}.pick span{display:block;font-size:13px;color:var(--muted)}
 .pick .ref,.shop .ref{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:400}.ref a{color:var(--accent)}
 .share{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 8px}.share a{flex:1 1 90px;text-align:center;padding:8px;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
 .sx{background:#111}.sl{background:#06c755}.sh{background:#00a4de}
