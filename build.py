@@ -576,7 +576,7 @@ def build():
         home += ('<h2 class="sec-h">%s<a href="category/%s.html">%sの記事をすべて見る（%d）</a></h2><div class="cards">%s</div>'
                  % (e(c), cat_slug(c), e(c), n, "".join(card(a, "", "h3") for a in items[:3])))
     home_ld = jsonld({"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": SITE})
-    write("index.html", page(NAME, SITECFG["home_description"], home, "index.html", ld=home_ld))
+    write("index.html", page(SITECFG.get("home_title") or NAME, SITECFG["home_description"], home, "index.html", ld=home_ld))
 
     # カテゴリページ
     for c, n in CATS:
