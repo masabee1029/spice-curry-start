@@ -593,7 +593,11 @@ def build():
         body = (crumbs([("ホーム", "../index.html"), (c, None)]) + '<div class="cx-page">' + head +
                 '<div class="cards">%s</div>' % "".join(card(a, "../") for a in items) + '</div>' +
                 picks_box(c, SITECFG["picks_title_long"]) + SITECFG.get("category_js", ""))
-        write(url, page("%sの記事一覧" % c, "%s「%s」カテゴリの記事一覧。" % (NAME, c), body, url, 1,
+        # 2026-12-08 カテゴリページの題・説明文をサイトごとに（site-improve-daily）。category_titles が無いサイトは今まで通り
+        ctitle = (SITECFG.get("category_titles") or {}).get(c)
+        ctitle = ("%s｜%d本の記事" % (ctitle, n)) if ctitle else "%sの記事一覧" % c
+        cdesc = (SITECFG.get("category_titles") and (SITECFG.get("category_intros") or {}).get(c)) or "%s「%s」カテゴリの記事一覧。" % (NAME, c)
+        write(url, page(ctitle, cdesc, body, url, 1,
                         ld=crumbs_ld([("ホーム", "index.html"), (c, url)]), cat_on=c))
 
     # 記事ページ
