@@ -149,6 +149,16 @@ def picks_box(cat, title, compact=False, slug=None):
 # ---------- ASP の提携広告（site.json の vc_ads＝バリューコマース、a8_ads＝A8.net。2026-10-23 追加） ----------
 VC_ADS = SITECFG.get("vc_ads", []) + SITECFG.get("a8_ads", [])
 
+def ad_facts(a):
+    """広告の事実（site.json の facts / not_for / checked。公式ページで確かめたものだけ書く。無ければ何も出さない。2026-12-13 追加）"""
+    e = html.escape
+    if not a.get("facts"):
+        return ""
+    return '<ul class="adfacts">%s</ul>%s%s' % (
+        "".join("<li>%s</li>" % e(x) for x in a["facts"]),
+        '<span class="adnot">%s</span>' % e(a["not_for"]) if a.get("not_for") else "",
+        '<span class="adchk">%s</span>' % e(a["checked"]) if a.get("checked") else "")
+
 def vc_box(cat):
     """記事のカテゴリに合う ASP 広告（cats が空なら全記事）を最大3件。広告がなければ何も出さない。"""
     e = html.escape
@@ -158,9 +168,9 @@ def vc_box(cat):
     # バナー画像は 1 つの枠に 1 枚まで（並べすぎると記事が読みにくくなるため。画像つきの最初の広告だけ）
     first_b = next((x for x in ads if x.get("banner_html")), None)
     items = "".join(
-        '<div class="pick"><div><strong>%s</strong><span>%s</span></div>'
+        '<div class="pick"><div><strong>%s</strong><span>%s</span>%s</div>'
         '<a class="btn vc" rel="nofollow sponsored noopener" target="_blank" href="%s">%s</a>%s%s</div>'
-        % (e(a["name"]), e(a.get("note", "")), e(a["url"]), e(a.get("btn", "公式サイトを見る")),
+        % (e(a["name"]), e(a.get("note", "")), ad_facts(a), e(a["url"]), e(a.get("btn", "公式サイトを見る")),
            '<img src="%s" height="1" width="1" alt="" style="border:0">' % e(a["beacon"]) if a.get("beacon") else "",
            # 2026-12-04 本人指示: 広告主の正規バナー画像（ASP の管理画面のコードそのまま）を枠の下に出す
            '<div class="adimg">%s</div>' % a["banner_html"] if a is first_b else "")
@@ -400,6 +410,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
 .picks-h{font-weight:800;margin-bottom:6px}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .pick div{flex:1 1 200px}.pick .adimg{flex:1 1 100%;text-align:center;margin:2px 0 6px;line-height:0}.adimg img{max-width:100%;height:auto;border-radius:8px}.adimg img[width="1"]{display:none}.pick span{display:block;font-size:13px;color:var(--muted)}
+.adfacts{margin:6px 0;padding-left:1.2em;font-size:.9rem}.adfacts li{margin:2px 0}.pick .adnot,.pick .adchk{display:block;margin-top:4px}.pick .adchk{font-size:.75rem}
 .rkimgs{display:flex!important;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}.rkimgs img{width:104px;height:104px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid rgba(127,127,127,.3);display:block}.rkimgs small{flex:1 1 100%;font-size:11.5px;color:var(--muted);font-weight:400}.pick .ref,.shop .ref{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:400}.ref a{color:var(--accent)}
 .share{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 8px}.share a{flex:1 1 90px;text-align:center;padding:8px;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
 .sx{background:#111}.sl{background:#06c755}.sh{background:#00a4de}
