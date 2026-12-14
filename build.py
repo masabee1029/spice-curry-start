@@ -537,6 +537,34 @@ def write(path, s):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s.replace("LOGO_HTML", SITECFG["logo_html"]))
 
+# 2026-12-15 本人指示「文章の合間に挿絵付けて」。assets/articles/sec_map.json {"<slug>--s<N>": 見出しの文} にある画像を、その見出しの最初の段落のあとに入れる（幅960に縮小して img/sec/ へ）。画像が無ければ何もしない
+def sec_images(a, art):
+    mp = os.path.join(ROOT, "assets", "articles", "sec_map.json")
+    if not (IMAGES and os.path.exists(mp)):
+        return art
+    from PIL import Image
+    for key, head in json.load(open(mp, encoding="utf-8")).items():
+        src = os.path.join(ROOT, "assets", "articles", key + ".jpg")
+        if key.rsplit("--s", 1)[0] != a["slug"] or head not in a["toc"] or not os.path.exists(src):
+            continue
+        dst = os.path.join(OUT, "img", "sec", key + ".jpg")
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            im = Image.open(src).convert("RGB")
+            im.thumbnail((960, 960))
+            im.save(dst, "JPEG", quality=82, optimize=True)
+        w, h = Image.open(dst).size
+        alt = "AIで作成したイメージ画像：" + re.sub(r"<[^>]+>", "", inline(head))
+        fig = '<figure class="sec-img" style="margin:20px 0"><img loading="lazy" decoding="async" style="width:100%%;height:auto;border-radius:10px;display:block" src="../img/sec/%s.jpg" alt="%s" width="%d" height="%d"></figure>' % (key, html.escape(alt), w, h)
+        m = re.search(r'<h2 id="s%d">.*?</h2>' % (a["toc"].index(head) + 1), art, re.S)
+        if not m:
+            continue
+        nx = art.find("<h2", m.end()); nx = len(art) if nx < 0 else nx
+        p = re.match(r"\s*<p>.*?</p>", art[m.end():nx], re.S)
+        k = m.end() + (p.end() if p else 0)
+        art = art[:k] + fig + art[k:]
+    return art
+
 def build():
     global CATS, SIDEBAR
     e = html.escape
@@ -631,6 +659,7 @@ def build():
             art = art[:k] + picks_box(cat, SITECFG["picks_title_long"], slug=a["slug"]) + vc_box(cat) + book_box() + art[k:]
         else:
             art += picks_box(cat, SITECFG["picks_title_long"], slug=a["slug"]) + vc_box(cat) + book_box()
+        art = sec_images(a, art)
         cu = "category/%s.html" % cat_slug(cat)
         body = ('%s<article><a class="tag" href="../%s">%s</a><span class="date">%s</span><h1>%s</h1><p class="prline">%s</p>%s'
                 '<div class="lead"><strong>この記事でわかること</strong>%s</div>%s</article>%s%s%s'
