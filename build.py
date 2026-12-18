@@ -88,7 +88,7 @@ def rk_imgs(items):
                 + "&link_type=pict&ut=" + RK_UT)
         src = ("https://hbb.afl.rakuten.co.jp/hgb/" + RK_AFF + "/?me_id=" + str(r["me"]) + "&item_id=" + str(r["item"])
                + "&pc=" + urllib.parse.quote(r["img"] + "?_ex=128x128", safe="") + "&s=128x128&t=pict")
-        out.append('<a href="%s" target="_blank" rel="nofollow sponsored noopener"><img loading="lazy" src="%s" width="128" height="128" border="0" alt="%s" title="%s"></a>'
+        out.append('<a href="%s" target="_blank" rel="nofollow sponsored noopener"><img loading="lazy" src="%s" onerror="this.parentNode.remove()" width="128" height="128" border="0" alt="%s" title="%s"></a>'
                    % (e(href), e(src), e(it["name"]), e(it["name"])))
     if not out:
         return ""
