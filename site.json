@@ -1171,5 +1171,123 @@
   "スパイス": "カレー用スパイスの使い方と保存のコツ",
   "道具": "スパイスカレーに向く鍋の選び方",
   "本": "スパイスカレーの本"
- }
+ },
+ "ad_map": {
+  "adjusting-heat": [],
+  "basic-chicken-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "butter-chicken-recipe": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "chana-masala-recipe": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "choosing-a-pot": [],
+  "choosing-spice-curry-books": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "coconut-milk-spice-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "curry-powder-start": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "curry-taste-salt-acid": [],
+  "dal-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "first-spices-buy-order": [],
+  "frying-pan-spice-curry": [],
+  "how-to-use-cardamom": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-clove-cinnamon": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-coriander": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-cumin": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-fenugreek": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-garam-masala": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-mustard-seed": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "how-to-use-turmeric": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "keema-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "kids-mild-spice-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "leftover-vegetable-spice-curry": [],
+  "make-ahead-freezing": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "measuring-and-grinding-tools": [],
+  "mortar-and-mill-choice": [],
+  "no-water-spice-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "pork-spice-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "rice-for-spice-curry": [],
+  "saag-curry-spinach": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "sauteing-onions": [],
+  "seafood-curry-shrimp-tomato": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "single-serving-spice-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "small-tools-for-spice-curry": [],
+  "spice-curry-books-learning-order": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "spice-curry-mistakes-and-fixes": [],
+  "spice-curry-side-dishes": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "spice-vs-roux-curry": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "storing-spices": [
+   "アーユルヴェーダ・スパイス検定"
+  ],
+  "vegetable-spice-curry": [
+   "Oisix おためしセット",
+   "ヨシケイ お試し5days"
+  ],
+  "watery-curry-fix": [],
+  "whole-vs-ground-spices": [
+   "アーユルヴェーダ・スパイス検定"
+  ]
+ },
+ "_ad_map_note": "記事ごとに出す広告（name をそのまま、出す順）。[] は出さない。新しい記事を足したら必ず 1 行足す。選び方: 読む人の困りごとを、その広告が解くか。もう持っている物・お金を減らしたい人への買い物・心配を増やす物は出さない"
 }

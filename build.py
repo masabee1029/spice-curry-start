@@ -159,10 +159,27 @@ def ad_facts(a):
         '<span class="adnot">%s</span>' % e(a["not_for"]) if a.get("not_for") else "",
         '<span class="adchk">%s</span>' % e(a["checked"]) if a.get("checked") else "")
 
-def vc_box(cat):
+def ads_for(cat, slug=""):
+    """出す広告を決める。site.json の ad_map に記事があれば、書いてある広告だけをその順で出す（[] なら出さない）。
+    読む人の困りごとに合わない広告を出さないため、記事ごとに決める（2026-12-23）。無い記事はカテゴリで選び、知らせる。"""
+    m = SITECFG.get("ad_map", {})
+    live = [a for a in VC_ADS if a.get("url")]
+    if slug in m:
+        out = []
+        for x in m[slug]:
+            name, note = (x, None) if isinstance(x, str) else x
+            a = next((a for a in live if a["name"] == name), None)
+            if a is None:
+                raise SystemExit("ad_map の広告名が見つからない: %s（%s）" % (name, slug))
+            out.append(dict(a, note=note) if note else a)
+        return out[:4]
+    print("[ad_map] 未設定の記事（カテゴリで選んだ）: %s" % slug)
+    return [a for a in live if (slug in a["slugs"] if a.get("slugs") else False) or (cat in a.get("cats", []) if a.get("slugs") else (not a.get("cats") or cat in a["cats"]))][:4]
+
+def vc_box(cat, slug=""):
     """記事のカテゴリに合う ASP 広告（cats が空なら全記事）を最大3件。広告がなければ何も出さない。"""
     e = html.escape
-    ads = [a for a in VC_ADS if a.get("url") and (not a.get("cats") or cat in a["cats"])][:4]  # 2026-10-27: 3→4 件
+    ads = ads_for(cat, slug)
     if not ads:
         return ""
     # バナー画像は 1 つの枠に 1 枚まで（並べすぎると記事が読みにくくなるため。画像つきの最初の広告だけ）
@@ -694,9 +711,9 @@ def build():
             art = toc + art
         k = art.rfind('<h2 id="s%d">' % len(a["toc"])) if a["toc"] else -1
         if k > 0:
-            art = art[:k] + picks_box(cat, SITECFG["picks_title_long"], slug=a["slug"]) + vc_box(cat) + book_box() + art[k:]
+            art = art[:k] + picks_box(cat, SITECFG["picks_title_long"], slug=a["slug"]) + vc_box(cat, a["slug"]) + book_box() + art[k:]
         else:
-            art += picks_box(cat, SITECFG["picks_title_long"], slug=a["slug"]) + vc_box(cat) + book_box()
+            art += picks_box(cat, SITECFG["picks_title_long"], slug=a["slug"]) + vc_box(cat, a["slug"]) + book_box()
         art = sec_images(a, art)
         cu = "category/%s.html" % cat_slug(cat)
         body = ('%s<article><a class="tag" href="../%s">%s</a><span class="date">%s</span><h1>%s</h1><p class="prline">%s</p>%s'
